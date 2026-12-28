@@ -533,6 +533,7 @@ function paintTable() {
   $('bar').classList.toggle('mine', hide || turn);
   $('bar').classList.toggle('timed', (hide && v.hideEndsAt > 0) || (turn && v.turnEndsAt > 0));
   setText($('hint'), hintText());
+  $('hint').classList.toggle('no', !!refusal && v.you >= 0);
   const cont = v.phase === 'reveal' && !!anim?.settled && v.you >= 0;
   setHidden($('pad'), over || v.you < 0 || curtain || !(hide || turn || cont));
   setHidden($('pick'), !hide); setHidden($('nums'), !turn); setHidden($('acts'), !(hide || turn)); setHidden($('btn-continue'), !cont);
@@ -714,14 +715,15 @@ function showResult() {
   $('res-title').textContent = !me ? (rapida ? t('res.winsName', { name: top }) : t('res.pays', { name: bottom }))
     : win ? t(rapida || me.place === 1 ? 'res.first' : 'res.win') : rapida ? t('res.lossRapida', { name: top }) : t('res.loss');
   $('res-rank').textContent = me ? t('res.place', { p: place, o: ord(place), n }) : t('res.tableOf', { n });
-  // A bottle cap for a medal: your place, or the winner's cap when nobody here has a place of their own.
-  const medal = $('res-medal');
-  medal.className = 'medal ' + (!me ? 'gold' : win ? (place === 1 ? 'gold' : 'safe') : 'sad');
-  medal.innerHTML = CAP; medal.append(make('b', '', ord(me ? place : 1)));
+  // A bottle cap for a medal: your place, or, when nobody here has a place of their own, the place of whoever
+  // the headline names (the winner of a quick game, otherwise the one left with the bill).
+  const medal = $('res-medal'), named = me ? place : rapida || v.loser < 0 ? 1 : v.ranking.indexOf(v.loser) + 1;
+  medal.className = 'medal ' + (!me ? (named === 1 ? 'gold' : 'sad') : win ? (place === 1 ? 'gold' : 'safe') : 'sad');
+  medal.innerHTML = CAP; medal.append(make('b', '', ord(named)));
   $('result').className = 'screen ' + (!me ? 'neutral' : win ? 'won' : 'lost');
   $('res-list').replaceChildren(...v.ranking.map((i, k) => resultRow(i, k)));
   $('res-rounds').textContent = t(v.round === 1 ? 'res.rounds1' : 'res.roundsN', { n: v.round });
-  $('res-detail').textContent = me ? [t(me.hits === 1 ? 'res.hits1' : 'res.hits', { h: me.hits }), tally.moves ? t('res.review', { a: tally.same, b: tally.moves }) : ''].join(' ').trim() : '';
+  $('res-detail').textContent = me ? [t(me.hits === 1 ? 'res.hits1' : me.hits ? 'res.hits' : 'res.hits0', { h: me.hits }), tally.moves ? t('res.review', { a: tally.same, b: tally.moves }) : ''].join(' ').trim() : '';
   $('res-detail').hidden = !me;
   const k = session.kind;
   $('again').hidden = k === 'guest'; $('res-setup').hidden = k !== 'solo'; $('res-lobby').hidden = k !== 'host'; $('res-wait').hidden = k !== 'guest';

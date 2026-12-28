@@ -1,6 +1,6 @@
 /* OST player (src/music.js). Stage pixels; the #stage is scaled by a CSS transform.
    Dock: directly left of #mute (right edge x = 904, top 8, height 34; on touch screens x = 896 and 310 wide). Panel drops down from it. */
-#music { position: absolute; right: 56px; top: 8px; width: 270px; height: 34px; z-index: 6; pointer-events: none;
+#music { position: absolute; right: 56px; top: 8px; width: 270px; height: 34px; z-index: 10; pointer-events: none;
   font: 14px/1.25 var(--body, 'Barlow Semi', sans-serif); color: #fbf4e2; }
 #music > * { pointer-events: auto; }
 
