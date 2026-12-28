@@ -71,8 +71,13 @@ final class BotecoPorrinhaUITests: XCTestCase {
         print("note: the round ended after \(moves) moves of mine")
         settle(1)
         shot("04-standings")
-        next.tap()
-        try require("the second round", 30) { shows(app, "Round 2") }
+        // The table also goes on by itself after a while, so the button may be gone by the time a slow simulator taps it.
+        try require("the second round", 40) {
+            if shows(app, "Round 2") { return true }
+            if next.exists && next.isHittable { next.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            settle(1)
+            return false
+        }
         settle(2)
         shot("05-second-round")
 
