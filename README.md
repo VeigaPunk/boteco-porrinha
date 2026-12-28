@@ -8,6 +8,12 @@ A porrinha (purrinha, jogo dos palitinhos) numa mesa de boteco, para Android. Ca
 
 **[Conheça o Open Design](https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_043&ref=88c238593f8e430784a0777a6ea27868)** (link de afiliado: eu ganho uma comissão; *affiliate link, I earn a commission*). O jogo é grátis e sem anúncios; é assim que ele se paga.
 
+## iPhone e iPad
+
+O mesmo jogo, na mesma mesa online, em `ios/` (iOS 16 ou mais novo). Não está na App Store: o arquivo `.ipa` se instala com SideStore, AltStore ou Sideloadly, que o assinam com o seu Apple ID. Com um Apple ID gratuito a assinatura vale 7 dias e o SideStore e o AltStore a renovam.
+
+O GitHub Actions (`.github/workflows/ios.yml`) compila num Mac, confere o `.ipa` e joga uma rodada inteira no simulador de iPhone; o arquivo sai no artefato `boteco-porrinha-ipa`. Ainda não foi testado num iPhone de verdade. A música é Ogg Vorbis: iPhones com iOS antigo, sem suporte a esse formato, ficam só com os efeitos. Em segundo plano o iOS mantém uma mesa online por cerca de 30 segundos.
+
 ## Regras
 
 - De 2 a 6 jogadores, cada um com **3 palitos**.
@@ -38,6 +44,7 @@ O garçom dá um conselho quando você pede: o total mais provável, contando a 
 | `src/room.js`, `src/net.js` | Salas online: o anfitrião comanda; PeerJS só apresenta os aparelhos. Ninguém recebe a mão dos outros antes da contagem. |
 | `src/i18n.js` | Todos os textos, PT e EN. |
 | `android/` | O aplicativo: uma WebView com os arquivos deste repositório. |
+| `ios/` | O aplicativo para iPhone e iPad: uma WKWebView com os mesmos arquivos. |
 | `showcase/` | Vídeo de apresentação (corte largo e vertical), cartão, roteiros da narração e texto do post. |
 
 ```sh
