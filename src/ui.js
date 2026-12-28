@@ -1,7 +1,7 @@
 // The name plates round the table and the speech bubbles. Names are player-chosen text: only ever text nodes.
 import { seatSpots } from './layout.js';
 import { sticksIcon, cuffOf } from './hands.js';
-import { t } from './i18n.js';
+import { t, ord } from './i18n.js';
 
 export function make(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 const put = (el, s) => { s = String(s); if (el.textContent !== s) el.textContent = s; };
@@ -14,7 +14,7 @@ export class SeatPlates {
     this.key = key; this.root.textContent = '';
     const spots = seatSpots(view.seats.length, anchor);
     this.els = view.seats.map((s, i) => {
-      const el = make('div', 'plate' + (spots[i].self ? ' self' : '') + (spots[i].y < 90 ? ' below' : ''));
+      const el = make('div', 'plate' + (spots[i].self ? ' self' : '') + ' at-' + spots[i].side);
       el.style.setProperty('--cuff', cuffOf(i));
       el.append(make('div', 'bubble'), make('div', 'nm', s.kind === 'human' && s.name === 'You' ? t('you') : s.name), make('div', 'tp'), make('div', 'sk'));
       el.style.left = spots[i].x + 'px'; el.style.top = spots[i].y + 'px';
@@ -24,6 +24,7 @@ export class SeatPlates {
     this.timers = this.els.map(() => 0);
   }
   // `sticks`: what each plate shows, which lags the view while the hands are still being counted.
+  // `local`: the ids of the people at this phone, or null when every other seat is somewhere else.
   update(view, anchor, sticks, local) {
     this.build(view, anchor);
     view.seats.forEach((s, i) => {
@@ -36,12 +37,12 @@ export class SeatPlates {
       const mine = local ? local.includes(s.id) : i === view.you;
       let sub;
       if (s.kind === 'human' && !s.connected) sub = t('away');
-      else if (out) sub = t('plate.out', { p: s.place ?? '' });
+      else if (out) sub = view.rules.mode === 'rapida' ? t('row.won') : t('plate.out', { p: s.place ?? '', o: s.place ? ord(s.place) : '' });
       else if (view.phase === 'over' && view.loser === i) sub = t('plate.pays');
       else if (view.phase === 'hide') sub = s.closed ? t('plate.closed') : t('plate.hiding');
       else if (view.phase === 'guess' && view.turn === i) sub = t('plate.turn');
       else if (live && view.opener === i) sub = t('plate.opener');
-      else sub = s.kind === 'bot' ? t('temper.' + s.temper) : mine ? t('yourSeat') : t('player');
+      else sub = s.kind === 'bot' ? t('temper.' + s.temper) : mine && !(local && local.length > 1) ? t('yourSeat') : t('player');
       put(q('.tp'), sub);
       const key = n + '/' + view.rules.sticks;
       if (el.dataset.sk !== key) { el.dataset.sk = key; q('.sk').innerHTML = sticksIcon(n, Math.max(0, view.rules.sticks - n), 26); }

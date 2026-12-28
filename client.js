@@ -6,12 +6,12 @@ import * as L from './logic.js';
 import { createRenderer } from './src/render.js';
 import { createAudio } from './src/audio.js';
 import { SeatPlates, make } from './src/ui.js';
-import { Fists, sticksIcon } from './src/hands.js';
+import { Fists, sticksIcon, CAP } from './src/hands.js';
 import { createMusicPlayer } from './src/music.js';
 import { createHost, createGuest, cleanName, cleanSettings, botsFor, parseRoomCode, MAX_HUMANS, MIN_SEATS } from './src/room.js';
 import { seatSpots } from './src/layout.js';
 import { lobbySupported, hostRoom, joinRoom, failureKey } from './src/net.js';
-import { t, lang, setLang } from './src/i18n.js';
+import { t, ord, lang, setLang } from './src/i18n.js';
 
 const KEY = k => `boteco-porrinha.${k}`;
 const SELF = 'you';
@@ -110,7 +110,7 @@ const audio = createAudio();
 const plates = new SeatPlates($('seats'));
 const fists = new Fists($('fists'));
 audio.setMuted(store.get('muted', false));
-const syncMute = () => { const m = audio.isMuted(); $('mute').classList.toggle('off', m); $('mute').setAttribute('aria-label', t(m ? 'sound.off' : 'sound.on')); };
+const syncMute = () => { const m = audio.isMuted(); $('mute').classList.toggle('off', m); $('mute').setAttribute('aria-label', t(m ? 'sound.off' : 'sound.on')); $('mute').setAttribute('aria-pressed', String(!m)); };
 syncMute();
 const ost = createMusicPlayer({ mount: $('music'), store });
 ost.setMuted(audio.isMuted());
@@ -143,7 +143,7 @@ function setScreen(name) {
   setOverlay(null);
   screen = name; stage.dataset.screen = name;
   for (const id of SCREENS) $(id).hidden = id !== name;
-  if (name !== 'table') { $('callout').hidden = true; $('curtain').hidden = true; closeIntro(); }
+  if (name !== 'table') { $('callout').hidden = true; $('bar').classList.remove('quiet'); $('curtain').hidden = true; closeIntro(); }
   if (name === 'title') { showRecord(); paintResume(); }
 }
 
@@ -312,10 +312,12 @@ const panOf = i => { const s = seatSpots(view.seats.length, anchor())[i]; return
 function callout(text, cls = '', ms = 1800) {
   const c = $('callout');
   c.className = cls; c.textContent = text; c.hidden = false;
+  // Screen readers hear it from the line that is always there.
+  $('sr').textContent = text;
   c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
-  // The callout lies over the hint line, which says the same a moment later.
-  callout.until = performance.now() + ms;
-  clearTimeout(callout.id); callout.id = setTimeout(() => { c.hidden = true; callout.until = 0; paintTable(); }, ms);
+  // The callout lies over the hint line, which steps aside and says the same a moment later.
+  callout.until = performance.now() + ms; $('bar').classList.add('quiet');
+  clearTimeout(callout.id); callout.id = setTimeout(() => { c.hidden = true; callout.until = 0; $('bar').classList.remove('quiet'); paintTable(); }, ms);
 }
 const canBuzz = !app && typeof navigator.vibrate === 'function';
 function buzz(p) { if (canBuzz && !audio.isMuted()) { try { navigator.vibrate(p); } catch { /* not allowed yet */ } } }
@@ -362,36 +364,60 @@ function onEvent(e, after) {
 }
 
 // ---------- the count ----------
-// The hands open one by one in calling order while the total in the middle counts up; only then does the table show
-// who called it. Until then the plates keep the sticks everyone had before the round.
-const OPEN_MS = 560;
+// The hands open one by one in calling order while the total in the middle counts up, and the last hand keeps the
+// table waiting a moment longer; only then does the table show who called it. Until then the plates keep the sticks
+// everyone had before the round. The whole count fits well inside the time the rules leave the hands open.
+const OPEN_MS = 560, FIRST_MS = 520, LAST_MS = 340, SETTLE_MS = 440;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function startReveal() {
   const r = view.reveal, round = view.round;
   if (!r) return;
-  const order = view.order.filter(i => r.holds[i] >= 0);
+  const order = view.order.filter(i => r.holds[i] >= 0), n = order.length, wait = n > 2 ? LAST_MS : 0;
   anim = { round, opened: 0, sum: 0, settled: false };
   frozen = view.seats.map((s, i) => s.sticks + (r.winner === i ? 1 : 0));
-  $('callout').hidden = true;
+  $('callout').hidden = true; $('bar').classList.remove('quiet');
   const live = () => anim && anim.round === round && view?.reveal && screen === 'table';
-  order.forEach((seat, k) => later(450 + k * OPEN_MS, () => {
-    if (!live()) return;
-    const n = r.holds[seat];
-    anim.opened = k + 1; anim.sum += n;
-    audio.sfx(n ? 'open' : 'lona', panOf(seat), k);
-    plates.say(seat, n ? String(n) : t('say.lona'), n ? '' : 'lona', 1500);
-    paintTable();
-    $('total').classList.remove('bump'); void $('total').offsetWidth; $('total').classList.add('bump');
-  }));
-  later(450 + order.length * OPEN_MS + 380, () => { if (live()) settle(); });
+  order.forEach((seat, k) => {
+    const last = k === n - 1;
+    if (last && wait) later(FIRST_MS + (k - 1) * OPEN_MS + 200, () => { if (live()) audio.sfx('roll', panOf(seat)); });
+    later(FIRST_MS + k * OPEN_MS + (last ? wait : 0), () => {
+      if (!live()) return;
+      const held = r.holds[seat];
+      anim.opened = k + 1; anim.sum += held;
+      audio.sfx(held ? 'open' : 'lona', panOf(seat), k);
+      if (!held) plates.say(seat, t('say.lona'), 'lona', 1300);
+      paintTable();
+      $('total').classList.remove('bump'); void $('total').offsetWidth; $('total').classList.add('bump');
+    });
+  });
+  later(FIRST_MS + n * OPEN_MS + wait + SETTLE_MS, () => { if (live()) settle(); });
+}
+// A right call throws sparks: matchsticks and bottle caps from the middle of the table, more of them when it is yours.
+function sparks(x, y, count, far = 150) {
+  const root = $('fx');
+  if (calm() || root.childElementCount > 60) return;
+  for (let k = 0; k < count; k++) {
+    const el = make('i', 'spark ' + ['stick', 'cap', 'dot'][k % 3]), a = ((k + Math.random() * 0.7) / count) * Math.PI * 2, d = far * (0.55 + Math.random() * 0.45);
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px'); el.style.setProperty('--dy', Math.round(Math.sin(a) * d * 0.72) + 'px');
+    el.style.setProperty('--turn', Math.round((Math.random() - 0.5) * 540) + 'deg'); el.style.animationDelay = Math.round(Math.random() * 90) + 'ms';
+    el.addEventListener('animationend', () => el.remove());
+    root.append(el);
+  }
 }
 function settle() {
   const r = view.reveal, w = r.winner, mine = w === view.you && w >= 0 && !shared();
   anim.settled = true; anim.opened = 99; anim.sum = r.total; frozen = null;
   paintTable();
+  const tot = $('total'); tot.classList.remove('bump', 'land'); void tot.offsetWidth; tot.classList.add('land');
   if (w < 0) { audio.sfx('miss'); callout(t('call.miss', { n: r.total }), '', 2000); return; }
   const s = view.seats[w];
   plates.drop(w); plates.say(w, t(s.sticks ? 'say.hit' : 'say.out'), 'out', 2200);
+  fists.cheer(w);
   audio.sfx(mine ? 'hit' : 'hitOther', panOf(w));
+  // At a shared table every right call is somebody's at this phone or the house's: a person's gets the full show.
+  const big = mine || (shared() && isLocal(w));
+  sparks(480, 214, big ? 18 : 8, big ? 190 : 120);
   if (mine) buzz(40);
   if (s.sticks > 0) { callout(mine ? t('call.hitYou', { n: r.total }) : t('call.hit', { name: nameOf(w), n: r.total }), mine ? 'good' : '', 2000); return; }
   // Out of sticks: safe, and maybe that settles the table.
@@ -445,7 +471,7 @@ function askAdvice() {
   if (!myTurn() || !view.advice) return;
   adviceShown = view.advice; refusal = ''; pickG = view.advice.n;
   audio.sfx('click'); paintTable();
-  $('btn-go').animate([{ translate: '0 0' }, { translate: '0 -5px' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
+  if (!calm()) $('btn-go').animate([{ translate: '0 0' }, { translate: '0 -5px' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
 }
 function next() {
   if (!view || view.phase !== 'reveal' || !anim?.settled) return;
@@ -488,7 +514,7 @@ function paintTable() {
   setText($('hud-rules'), v.you < 0 ? t('hud.watch') : t(inPlay === 1 ? 'hud.inPlay1' : 'hud.inPlay', { n: inPlay }) + ' · ' + t('mode.' + v.rules.mode));
   plates.update(v, a, frozen, session === local ? local.ids : null);
   const own = v.you >= 0 && (!secret() || (peeking && turn)) ? v.you : -1;
-  fists.update(v, a, { opened: anim ? anim.opened : 0, own, settled: !!anim?.settled });
+  fists.update(v, a, { opened: anim ? anim.opened : 0, own, settled: !!anim?.settled, before: frozen, tag: n => '+' + n });
   // The count in the middle.
   const tot = $('total');
   setHidden(tot, v.phase === 'hide');
@@ -531,7 +557,7 @@ function paintPick(me) {
       const b = make('button', 'pk'); b.type = 'button'; b.value = n;
       b.innerHTML = n ? sticksIcon(n, 0, 58) : '<span class="lona">0</span>';
       b.append(make('span', '', n ? t('pick.n', { n }) : t('pick.lona')));
-      b.setAttribute('aria-label', n ? String(n) : t('pick.lona'));
+      b.setAttribute('aria-label', n ? t('aria.hides', { n }) : t('pick.lona'));
       b.addEventListener('click', () => tapPick(n, b));
       return b;
     }));
@@ -651,6 +677,8 @@ function paintSetup() {
     }) : []));
   }
   [...$('setup-bots').children].forEach((el, i) => { const on = i < bots; el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); el.disabled = i >= L.config.maxSeats - p; });
+  // A full table of people leaves no chair for the house.
+  $('setup-bots').hidden = $('setup-cap').hidden = p >= L.config.maxSeats; $('setup-full').hidden = p < L.config.maxSeats;
   $('setup-go').textContent = t('setup.go', { n: p + bots });
   paintChoices();
 }
@@ -661,12 +689,14 @@ function stepPeople(d) {
 }
 
 // ---------- result ----------
+// The table's tab, as the waiter would write it: everyone in finishing order, and who is left with the bill.
 function resultRow(i, k) {
-  const v = view, s = v.seats[i], out = s.sticks === 0, pays = v.loser === i;
+  const v = view, s = v.seats[i], out = s.sticks === 0, pays = v.loser === i, rapida = v.rules.mode === 'rapida';
   const li = make('li', [i === v.you && !shared() ? 'me' : '', out ? 'out' : '', pays ? 'pays' : '', k === 0 ? 'first' : ''].join(' ').trim());
-  const status = pays ? t('row.pays') : out ? (v.rules.mode === 'rapida' ? t('row.won') : t('row.out')) : t('row.left', { n: s.sticks });
-  const sk = make('span', 's'); sk.innerHTML = sticksIcon(s.sticks, v.rules.sticks - s.sticks, 24);
-  li.append(make('span', 'n', k + 1), make('span', 'w', nameOf(i)), make('span', 't', status), sk);
+  const status = pays ? t('row.pays') : out ? (rapida ? t('row.won') : t('row.out')) : t(s.sticks === 1 ? 'row.left1' : 'row.left', { n: s.sticks });
+  const sk = make('span', 's'); sk.innerHTML = sticksIcon(s.sticks, v.rules.sticks - s.sticks, 24, 'rgba(20,24,26,.3)');
+  li.append(make('span', 'n', ord(k + 1)), make('span', 'w', nameOf(i)), make('span', 'dots'), make('span', 't', status), sk);
+  li.style.setProperty('--k', k);
   return li;
 }
 function showResult() {
@@ -680,16 +710,25 @@ function showResult() {
     store.set('record', record);
   }
   const top = nameOf(v.winner), bottom = v.loser >= 0 ? nameOf(v.loser) : '';
+  const place = me ? v.ranking.indexOf(v.you) + 1 : 0;
   $('res-title').textContent = !me ? (rapida ? t('res.winsName', { name: top }) : t('res.pays', { name: bottom }))
     : win ? t(rapida || me.place === 1 ? 'res.first' : 'res.win') : rapida ? t('res.lossRapida', { name: top }) : t('res.loss');
-  $('res-rank').textContent = me ? t('res.place', { p: v.ranking.indexOf(v.you) + 1, n }) : '';
+  $('res-rank').textContent = me ? t('res.place', { p: place, o: ord(place), n }) : t('res.tableOf', { n });
+  // A bottle cap for a medal: your place, or the winner's cap when nobody here has a place of their own.
+  const medal = $('res-medal');
+  medal.className = 'medal ' + (!me ? 'gold' : win ? (place === 1 ? 'gold' : 'safe') : 'sad');
+  medal.innerHTML = CAP; medal.append(make('b', '', ord(me ? place : 1)));
+  $('result').className = 'screen ' + (!me ? 'neutral' : win ? 'won' : 'lost');
   $('res-list').replaceChildren(...v.ranking.map((i, k) => resultRow(i, k)));
-  $('res-detail').textContent = me ? [t('res.rounds', { n: v.round, h: me.hits }), tally.moves ? t('res.review', { a: tally.same, b: tally.moves }) : ''].join(' ') : t('res.roundsAll', { n: v.round });
+  $('res-rounds').textContent = t(v.round === 1 ? 'res.rounds1' : 'res.roundsN', { n: v.round });
+  $('res-detail').textContent = me ? [t(me.hits === 1 ? 'res.hits1' : 'res.hits', { h: me.hits }), tally.moves ? t('res.review', { a: tally.same, b: tally.moves }) : ''].join(' ').trim() : '';
+  $('res-detail').hidden = !me;
   const k = session.kind;
   $('again').hidden = k === 'guest'; $('res-setup').hidden = k !== 'solo'; $('res-lobby').hidden = k !== 'host'; $('res-wait').hidden = k !== 'guest';
   $('res-title-btn').textContent = t(k === 'host' ? 'lobby.close' : k === 'guest' ? 'menu.leave' : 'res.title');
   if (me) audio.sfx(win ? 'win' : 'lose'); else audio.sfx('win');
   setScreen('result');
+  if (!me || win) later(350, () => { if (screen === 'result') sparks(480, 96, place === 1 || !me ? 22 : 12, 260); });
   (k === 'guest' ? $('res-title-btn') : $('again')).focus({ preventScroll: true });
 }
 function showRecord() {
@@ -834,6 +873,7 @@ function paintLobby() {
   if (!inRoom()) return;
   const host = session.kind === 'host', r = session.room, l = host ? r.lobby() : r.lobby;
   $('lobby-title').textContent = t(host ? 'lobby.yours' : 'lobby.theirs');
+  $('lobby-name').placeholder = host ? t('lobby.host') : '';
   $('lobby-code').textContent = roomCode || '\u2026';
   $('invite-copy').disabled = $('invite-share').disabled = !roomCode;
   if (!copyInvite.id) $('invite-copy').textContent = t('lobby.copy');

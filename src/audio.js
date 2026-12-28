@@ -39,6 +39,8 @@ export function createAudio() {
     cap: t => { const f = 3000 * wob(); tone(t, f, 0.13, 0.09, 'square', f * 0.94, 0.001); tone(t + 0.045, f * 1.31, 0.09, 0.12, 'sine', 0, 0.001); hiss(t, 6200, 2, 0.1, 0.03); },
     // A hand opening: the sticks rattle, a little higher for each hand in the count.
     open: (t, k = 0) => { const f = 1500 * (1 + 0.07 * Math.min(k, 6)); for (const d of [0, 0.045, 0.085]) tone(t + d, f * wob(), 0.2, 0.035, 'triangle', f * 0.7, 0.001); hiss(t, 2600, 0.9, 0.18, 0.07); },
+    // The last hand is slow to open: a soft roll on the tamborim while the table waits.
+    roll: t => { for (let i = 0; i < 6; i++) tamborim(t + i * 0.085, 0.05 + i * 0.018); },
     lona: t => { hiss(t, 1300, 0.8, 0.22, 0.2, 'bandpass', 480, 0.02); tone(t + 0.02, 250, 0.1, 0.16, 'sine', 170); },
     // A match being struck.
     round: t => { hiss(t, 2400, 0.7, 0.26, 0.09, 'bandpass', 5200, 0.004); hiss(t + 0.08, 3600, 0.5, 0.12, 0.34, 'highpass', 1800, 0.03); },

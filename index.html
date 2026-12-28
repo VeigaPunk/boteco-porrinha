@@ -19,13 +19,14 @@
 
   <div id="fists"></div>
   <div id="seats"></div>
-  <div id="total" hidden><b id="total-n"></b><span id="total-l"></span></div>
+  <div id="total" hidden aria-hidden="true"><b id="total-n"></b><span id="total-l"></span></div>
+  <div id="fx" aria-hidden="true"></div>
   <div id="hud">
     <div id="hud-round"></div>
     <div id="hud-rules"></div>
     <button id="btn-menu" data-a="aria.menu" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
   </div>
-  <div id="callout" hidden aria-live="polite"></div>
+  <div id="callout" hidden aria-hidden="true"></div>
   <p id="sr" class="sr-only" aria-live="polite"></p>
 
   <div id="bar" hidden>
@@ -43,7 +44,7 @@
     <button id="btn-continue" class="brass" hidden></button>
   </div>
 
-  <div id="curtain" hidden role="dialog" aria-labelledby="curtain-name">
+  <div id="curtain" hidden role="dialog" aria-modal="true" aria-labelledby="curtain-name" aria-describedby="curtain-note">
     <p data-t="curtain.pass"></p>
     <h2 id="curtain-name"></h2>
     <p id="curtain-note" class="sub"></p>
@@ -52,7 +53,7 @@
   <button id="mute"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.500h3.500L11 3.500v13L6.5 12.500H3z"/><path class="on" d="M13.5 7q2 3 0 6M15.8 5q3.4 5 0 10"/><path class="no" d="M13.5 7.500l4.5 5M18 7.500l-4.5 5"/></svg></button>
   <div id="music"></div>
 
-  <div id="intro" class="intro" hidden role="dialog" aria-labelledby="intro-title">
+  <div id="intro" class="intro" hidden role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <h2 id="intro-title" data-t="intro.title"></h2>
     <ol id="intro-rules"></ol>
     <div class="intro-row"><span class="intro-k" data-t="level"></span><div class="stakes" data-choice="level"></div></div>
@@ -60,7 +61,7 @@
     <button id="intro-go" class="brass" data-t="intro.go"></button>
   </div>
 
-  <section id="title" class="screen">
+  <section id="title" class="screen" aria-label="Boteco Porrinha">
     <h1><span>Boteco</span> Porrinha</h1>
     <p class="tag" data-t="app.tag"></p>
     <div class="menu">
@@ -78,20 +79,24 @@
       </div>
     </div>
     <p id="title-record" class="record"></p>
+    <div class="title-foot">
     <button id="btn-lang" class="ghost" data-t="title.lang"></button>
     <button id="btn-how" class="ghost" data-t="title.how"></button>
     <!-- The author's affiliate link: a tap opens it in the browser. -->
     <a id="support" href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043&amp;ref=88c238593f8e430784a0777a6ea27868" target="_blank" rel="noopener"><span data-t="support"></span> <small data-t="support.note"></small></a>
+    </div>
   </section>
 
-  <section id="setup" class="screen" hidden>
-    <h2 data-t="setup.title"></h2>
+  <section id="setup" class="screen" hidden aria-labelledby="setup-title">
+    <h2 id="setup-title" data-t="setup.title"></h2>
     <div class="setup-people">
       <span class="intro-k" data-t="setup.people"></span>
-      <div class="lb-bots"><button id="people-down" class="pk-step" data-a="aria.fewer">&minus;</button><span id="people-val" aria-live="polite"></span><button id="people-up" class="pk-step" data-a="aria.more">+</button></div>
+      <div class="lb-bots"><button id="people-down" class="pk-step" data-a="aria.fewerPeople">&minus;</button><span id="people-val" aria-live="polite"></span><button id="people-up" class="pk-step" data-a="aria.morePeople">+</button></div>
       <div id="setup-names"></div>
     </div>
-    <div id="setup-bots"></div>
+    <p id="setup-cap" class="setup-cap"><b data-t="setup.bots"></b><span data-t="setup.botsHint"></span></p>
+    <div id="setup-bots" role="group" data-a="setup.bots"></div>
+    <p id="setup-full" class="sub" data-t="setup.full" hidden></p>
     <div class="stakes-row"><span class="intro-k" data-t="level"></span><div class="stakes" data-choice="level"></div><span class="intro-k" data-t="mode"></span><div class="stakes" data-choice="mode"></div></div>
     <p class="stakes-note" data-note="level"></p>
     <div class="toggles" id="setup-toggles"></div>
@@ -101,7 +106,7 @@
     </div>
   </section>
 
-  <section id="tablemenu" class="screen" hidden role="dialog" aria-labelledby="tm-title">
+  <section id="tablemenu" class="screen" hidden role="dialog" aria-modal="true" aria-labelledby="tm-title" aria-describedby="tm-text">
     <h2 id="tm-title"></h2>
     <p id="tm-text" class="sub"></p>
     <div class="menu">
@@ -114,8 +119,8 @@
     <p id="tm-note" class="sub" aria-live="polite"></p>
   </section>
 
-  <section id="howto" class="screen" hidden>
-    <h2 data-t="how.title"></h2>
+  <section id="howto" class="screen" hidden aria-labelledby="how-title">
+    <h2 id="how-title" data-t="how.title"></h2>
     <ol id="how-list"></ol>
     <p class="sub" data-h="how.sub"></p>
     <div class="menu"><button id="how-back" class="brass" data-t="how.ok"></button></div>
@@ -129,24 +134,26 @@
         <div class="lb-head lb-room"><span data-t="lobby.code"></span> <b id="lobby-code" class="lb-code"></b></div>
         <div class="lb-invite"><button id="invite-copy" class="brass"></button><button id="invite-share" class="brass" data-t="lobby.share"></button></div>
         <label class="lb-head" for="lobby-name" data-t="lobby.name"></label>
-        <input id="lobby-name" type="text" maxlength="16" autocomplete="nickname" spellcheck="false">
-        <div id="lobby-settings">
-          <div class="lb-bots"><button id="bots-down" class="pk-step" data-a="aria.fewer">&minus;</button><span id="bots-val" aria-live="polite"></span><button id="bots-up" class="pk-step" data-a="aria.more">+</button></div>
-          <div class="stakes" data-choice="mode" data-room></div>
-        </div>
+        <input id="lobby-name" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" enterkeyhint="done">
       </div>
       <div class="lb-panel">
         <div class="lb-head"><span data-t="lobby.people"></span> <span id="lobby-count" class="lb-dim"></span></div>
         <ul id="lobby-players"></ul>
-        <div class="stakes" data-choice="level" data-room></div>
+        <div class="lb-bots"><button id="bots-down" class="pk-step" data-a="aria.fewerBots">&minus;</button><span id="bots-val" aria-live="polite"></span><button id="bots-up" class="pk-step" data-a="aria.moreBots">+</button></div>
+      </div>
+      <div class="lb-panel lb-rules" id="lobby-settings">
+        <div class="lb-row">
+          <span class="intro-k" data-t="level"></span><div class="stakes" data-choice="level" data-room></div>
+          <span class="intro-k" data-t="mode"></span><div class="stakes" data-choice="mode" data-room></div>
+        </div>
         <div id="lobby-toggles"></div>
-        <p class="lb-note" data-t="lobby.note"></p>
       </div>
     </div>
     <div class="menu row">
       <button id="lobby-start" class="brass big" data-t="lobby.start"></button>
       <button id="lobby-leave" class="ghost"></button>
     </div>
+    <p class="lb-note" data-t="lobby.note"></p>
   </section>
 
   <section id="join" class="screen" hidden aria-labelledby="join-title">
@@ -174,16 +181,24 @@
     </div>
   </section>
 
-  <section id="result" class="screen" hidden>
-    <h2 id="res-title"></h2>
-    <p id="res-rank" class="rank"></p>
-    <ol id="res-list"></ol>
-    <p id="res-detail" class="sub"></p>
+  <section id="result" class="screen" hidden aria-labelledby="res-title">
+    <div class="res-head">
+      <div id="res-medal" class="medal" aria-hidden="true"></div>
+      <div class="res-words">
+        <h2 id="res-title"></h2>
+        <p id="res-rank" class="rank"></p>
+      </div>
+    </div>
+    <div class="tab">
+      <div class="tab-head"><b data-t="res.tab"></b><span id="res-rounds"></span></div>
+      <ol id="res-list"></ol>
+      <p id="res-detail"></p>
+    </div>
     <div class="menu row">
       <button id="again" class="brass big" data-t="res.again"></button>
       <button id="res-setup" class="ghost" data-t="res.change"></button>
       <button id="res-lobby" class="ghost" data-t="res.lobby"></button>
-      <p id="res-wait" class="sub" data-t="res.wait"></p>
+      <p id="res-wait" class="sub" role="status" data-t="res.wait"></p>
       <button id="res-title-btn" class="ghost"></button>
     </div>
   </section>
