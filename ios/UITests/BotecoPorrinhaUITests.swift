@@ -74,7 +74,10 @@ final class BotecoPorrinhaUITests: XCTestCase {
         // The table also goes on by itself after a while, so the button may be gone by the time a slow simulator taps it.
         try require("the second round", 40) {
             if shows(app, "Round 2") { return true }
-            if next.exists && next.isHittable { next.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            // A snapshot, not isHittable or tap(): those fail the test when the button goes between two calls.
+            if let frame = try? next.snapshot().frame, !frame.isEmpty {
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+            }
             settle(1)
             return false
         }
