@@ -1,0 +1,9 @@
+{
+  "tag": "v1.0.0",
+  "title": "Boteco Porrinha 1.0.0",
+  "file": "boteco-porrinha-1.0.0.ipa",
+  "run": 52402163817,
+  "artifact": "boteco-porrinha-ipa",
+  "sha256": "f51fb9753c74f6ba61a0c8f7ff64a98611427cbbe9ac14537f145ddfb0278934",
+  "notes": "## iPhone\n\n`boteco-porrinha-1.0.0.ipa` é a versão para iPhone e iPad, a partir do iOS 16.0. Instale com SideStore, AltStore ou Sideloadly, que assinam o app com o seu próprio Apple ID; com um Apple ID gratuito, é preciso renovar a cada 7 dias. Foi testada no simulador de iPhone, ainda não em um iPhone de verdade.\n\n*`boteco-porrinha-1.0.0.ipa` is the iPhone and iPad version, for iOS 16.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.*\n\nSHA-256: `f51fb9753c74f6ba61a0c8f7ff64a98611427cbbe9ac14537f145ddfb0278934`\n"
+}
