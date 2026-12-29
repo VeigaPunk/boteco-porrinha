@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
 public final class MainActivity extends Activity {
     private static final String ASSET_HOST = WebViewAssetLoader.DEFAULT_DOMAIN;
     private static final String START_URL = "https://" + ASSET_HOST + "/index.html";
-    private static final int NIGHT = 0xFF0D2A23;
+    private static final int NIGHT = 0xFF10223A;
     /** Asked every two seconds: "kind code" (for example "host ABC234"), or "" when the page is not in a room. */
     private static final String ROOM_PROBE = "(function(){try{var g=window.__omGame;if(!g)return '';"
             + "var r=g.getRoom();return r.kind==='solo'?'':r.kind+' '+(r.code||'');}catch(e){return '';}})()";
