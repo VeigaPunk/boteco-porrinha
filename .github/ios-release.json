@@ -1,9 +1,9 @@
 {
-  "tag": "v1.0.0",
-  "title": "Boteco Porrinha 1.0.0",
-  "file": "boteco-porrinha-1.0.0.ipa",
-  "run": 52402163817,
+  "tag": "v1.0.1",
+  "title": "Boteco Porrinha 1.0.1",
+  "file": "boteco-porrinha-1.0.1.ipa",
+  "run": 52536230813,
   "artifact": "boteco-porrinha-ipa",
-  "sha256": "f51fb9753c74f6ba61a0c8f7ff64a98611427cbbe9ac14537f145ddfb0278934",
-  "notes": "## iPhone\n\n`boteco-porrinha-1.0.0.ipa` é a versão para iPhone e iPad, a partir do iOS 16.0. Instale com SideStore, AltStore ou Sideloadly, que assinam o app com o seu próprio Apple ID; com um Apple ID gratuito, é preciso renovar a cada 7 dias. Foi testada no simulador de iPhone, ainda não em um iPhone de verdade.\n\n*`boteco-porrinha-1.0.0.ipa` is the iPhone and iPad version, for iOS 16.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.*\n\nSHA-256: `f51fb9753c74f6ba61a0c8f7ff64a98611427cbbe9ac14537f145ddfb0278934`\n"
+  "sha256": "045d0b58b20a54265d8f20de12d48ac89a13d7c1671bfffdb8511739f8ae5600",
+  "notes": "Ícone novo, mais caprichado: o punho fechado com os três palitos foi redesenhado, com sombra, brilho e a luz do bar ao fundo. O jogo é o mesmo da 1.0.0.\n\n## Android\n\n**[Instalar com um toque](https://github.com/VeigaPunk/boteco-porrinha/raw/downloads/boteco-porrinha.apk)** (Android 8 ou mais novo): toque no link no celular, abra o arquivo baixado e permita instalar desta fonte. A atualização mantém a mesa guardada.\n\nSHA-256 do APK: `a22aa50c1fb8b3339b470130e3d8d4f79d12702e766e63a1bcd132169efd81df`\nCertificado de assinatura (SHA-256): `9e5fff6ef9fd2d6c87bf047b62eab7934a5d6cb7bb62e6e32b67ba32a1ca7979`\n\n## iPhone\n\n`boteco-porrinha-1.0.1.ipa` é a versão para iPhone e iPad, a partir do iOS 16.0. Instale com SideStore, AltStore ou Sideloadly, que assinam o app com o seu próprio Apple ID; com um Apple ID gratuito, é preciso renovar a cada 7 dias. Foi testada no simulador de iPhone, ainda não em um iPhone de verdade.\n\nSHA-256: `045d0b58b20a54265d8f20de12d48ac89a13d7c1671bfffdb8511739f8ae5600`\n\n**[Conheça o Open Design](https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_043&ref=88c238593f8e430784a0777a6ea27868)** (link de afiliado: eu ganho uma comissão; *affiliate link, I earn a commission*).\n\n*A more polished icon; the game is the same as 1.0.0. Android: tap the one-tap install link above, and updating keeps your saved table. iPhone and iPad (iOS 16.0 or later): install `boteco-porrinha-1.0.1.ipa` with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.*\n"
 }
