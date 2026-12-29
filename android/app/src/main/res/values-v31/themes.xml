@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ system splash: dark green behind the launcher icon, never the default white. -->
+    <!-- Android 12+ system splash: dark blue behind the launcher icon, never the default white. -->
     <style name="Theme.Boteco" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/night</item>
         <item name="android:colorBackground">@color/night</item>

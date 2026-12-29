@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Written by tools/make-icon.py -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Petrol-blue wall with azulejo diamonds. -->
-    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#FF17405A" />
-    <path android:pathData="M0,-7 L7,0 L0,7 L-7,0 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M27,-7 L34,0 L27,7 L20,0 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M54,-7 L61,0 L54,7 L47,0 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M81,-7 L88,0 L81,7 L74,0 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M108,-7 L115,0 L108,7 L101,0 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M0,20 L7,27 L0,34 L-7,27 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M27,20 L34,27 L27,34 L20,27 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M54,20 L61,27 L54,34 L47,27 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M81,20 L88,27 L81,34 L74,27 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M108,20 L115,27 L108,34 L101,27 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M0,47 L7,54 L0,61 L-7,54 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M27,47 L34,54 L27,61 L20,54 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M54,47 L61,54 L54,61 L47,54 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M81,47 L88,54 L81,61 L74,54 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M108,47 L115,54 L108,61 L101,54 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M0,74 L7,81 L0,88 L-7,81 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M27,74 L34,81 L27,88 L20,81 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M54,74 L61,81 L54,88 L47,81 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M81,74 L88,81 L81,88 L74,81 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M108,74 L115,81 L108,88 L101,81 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M0,101 L7,108 L0,115 L-7,108 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M27,101 L34,108 L27,115 L20,108 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M54,101 L61,108 L54,115 L47,108 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M81,101 L88,108 L81,115 L74,108 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M108,101 L115,108 L108,115 L101,108 Z" android:fillColor="#FF1F5272" />
-    <path android:pathData="M-4,78 H112 V112 H-4 Z" android:fillColor="#FFC8392B" />
-    <path android:pathData="M-4,78 H112" android:strokeColor="#FF1C1613" android:strokeWidth="3" />
+<!-- Written by tools/make-icon.py: change the drawing there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- The tiled wall, the lamp light and the red table top. -->
+    <path android:pathData="M-2,-2 L110,-2 C110,-2 110,-2 110,-2 L110,110 C110,110 110,110 110,110 L-2,110 C-2,110 -2,110 -2,110 L-2,-2 C-2,-2 -2,-2 -2,-2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54.00" android:centerY="44.00" android:gradientRadius="78.00">
+                <item android:offset="0" android:color="#FF3285B3" />
+                <item android:offset="0.55" android:color="#FF17405A" />
+                <item android:offset="1" android:color="#FF0B1E2E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M12,-7 L19,0 L12,7 L5,0 Z M36,-7 L43,0 L36,7 L29,0 Z M60,-7 L67,0 L60,7 L53,0 Z M84,-7 L91,0 L84,7 L77,0 Z M108,-7 L115,0 L108,7 L101,0 Z M0,5 L7,12 L0,19 L-7,12 Z M24,5 L31,12 L24,19 L17,12 Z M48,5 L55,12 L48,19 L41,12 Z M72,5 L79,12 L72,19 L65,12 Z M96,5 L103,12 L96,19 L89,12 Z M12,17 L19,24 L12,31 L5,24 Z M36,17 L43,24 L36,31 L29,24 Z M60,17 L67,24 L60,31 L53,24 Z M84,17 L91,24 L84,31 L77,24 Z M108,17 L115,24 L108,31 L101,24 Z M0,29 L7,36 L0,43 L-7,36 Z M24,29 L31,36 L24,43 L17,36 Z M48,29 L55,36 L48,43 L41,36 Z M72,29 L79,36 L72,43 L65,36 Z M96,29 L103,36 L96,43 L89,36 Z M12,41 L19,48 L12,55 L5,48 Z M36,41 L43,48 L36,55 L29,48 Z M60,41 L67,48 L60,55 L53,48 Z M84,41 L91,48 L84,55 L77,48 Z M108,41 L115,48 L108,55 L101,48 Z M0,53 L7,60 L0,67 L-7,60 Z M24,53 L31,60 L24,67 L17,60 Z M48,53 L55,60 L48,67 L41,60 Z M72,53 L79,60 L72,67 L65,60 Z M96,53 L103,60 L96,67 L89,60 Z M12,65 L19,72 L12,79 L5,72 Z M36,65 L43,72 L36,79 L29,72 Z M60,65 L67,72 L60,79 L53,72 Z M84,65 L91,72 L84,79 L77,72 Z M108,65 L115,72 L108,79 L101,72 Z M0,77 L7,84 L0,91 L-7,84 Z M24,77 L31,84 L24,91 L17,84 Z M48,77 L55,84 L48,91 L41,84 Z M72,77 L79,84 L72,91 L65,84 Z M96,77 L103,84 L96,91 L89,84 Z M12,89 L19,96 L12,103 L5,96 Z M36,89 L43,96 L36,103 L29,96 Z M60,89 L67,96 L60,103 L53,96 Z M84,89 L91,96 L84,103 L77,96 Z M108,89 L115,96 L108,103 L101,96 Z M0,101 L7,108 L0,115 L-7,108 Z M24,101 L31,108 L24,115 L17,108 Z M48,101 L55,108 L48,115 L41,108 Z M72,101 L79,108 L72,115 L65,108 Z M96,101 L103,108 L96,115 L89,108 Z" android:fillColor="#FFFFFFFF" android:fillAlpha="0.055" />
+    <path android:pathData="M18,50 C18,30.12 34.12,14 54,14 C73.88,14 90,30.12 90,50 C90,69.88 73.88,86 54,86 C34.12,86 18,69.88 18,50 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54.00" android:centerY="50.00" android:gradientRadius="36.00">
+                <item android:offset="0" android:color="#8CFFD98A" />
+                <item android:offset="0.6" android:color="#29FFC24A" />
+                <item android:offset="1" android:color="#00FFC24A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-4,84 C30,77 78,77 112,84 L112,112 L-4,112 Z" android:strokeColor="#FF1A1412" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0.00" android:startY="78.00" android:endX="0.00" android:endY="108.00">
+                <item android:offset="0" android:color="#FFE8563F" />
+                <item android:offset="1" android:color="#FF9C2A1E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M4,86.6 C34,80.6 74,80.6 104,86.6" android:strokeColor="#FFFF9C80" android:strokeWidth="1.3" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeAlpha="0.75" />
+    <path android:pathData="M30,90.5 C30,88.18 40.74,86.3 54,86.3 C67.26,86.3 78,88.18 78,90.5 C78,92.82 67.26,94.7 54,94.7 C40.74,94.7 30,92.82 30,90.5 Z" android:fillColor="#FF000000" android:fillAlpha="0.28" />
 </vector>

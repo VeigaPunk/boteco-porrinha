@@ -14,6 +14,31 @@ CHROME = sys.argv[1] if len(sys.argv) > 1 else "google-chrome"
 A = "{http://schemas.android.com/apk/res/android}"
 
 
+AAPT = "{http://schemas.android.com/aapt}"
+defs = []
+
+
+def paint(el, key):
+    """A fill or stroke as SVG: a plain colour with its alpha, or the path's own gradient."""
+    get = lambda k, d=None: el.get(A + k, d)
+    colour = lambda c: ("#" + c.lstrip("#")[-6:], int(c.lstrip("#")[:-6] or "ff", 16) / 255)
+    for attr in el.findall(AAPT + "attr"):
+        if attr.get("name") != "android:" + key + "Color":
+            continue
+        g = attr[0]
+        radial = g.get(A + "type") == "radial"
+        box = (f'cx="{g.get(A + "centerX")}" cy="{g.get(A + "centerY")}" r="{g.get(A + "gradientRadius")}"' if radial else
+               f'x1="{g.get(A + "startX")}" y1="{g.get(A + "startY")}" x2="{g.get(A + "endX")}" y2="{g.get(A + "endY")}"')
+        stops = "".join('<stop offset="{}" stop-color="{}" stop-opacity="{}"/>'.format(i.get(A + "offset"), *colour(i.get(A + "color"))) for i in g)
+        tag = "radialGradient" if radial else "linearGradient"
+        defs.append(f'<{tag} id="g{len(defs)}" gradientUnits="userSpaceOnUse" {box}>{stops}</{tag}>')
+        return f'{key}="url(#g{len(defs) - 1})"'
+    if get(key + "Color") is None:
+        return f'{key}="none"'
+    rgb, alpha = colour(get(key + "Color"))
+    return f'{key}="{rgb}" {key}-opacity="{alpha * float(get(key + "Alpha", "1"))}"'
+
+
 def svg(el):
     get = lambda k, d=None: el.get(A + k, d)
     if el.tag == "group":
@@ -22,8 +47,7 @@ def svg(el):
         return f'<g transform="{t}">' + "".join(map(svg, el)) + "</g>"
     if el.tag != "path":
         sys.exit(f"unsupported <{el.tag}>")
-    rgb = lambda c: "none" if c is None else "#" + c.lstrip("#")[-6:]
-    return (f'<path d="{get("pathData")}" fill="{rgb(get("fillColor"))}" stroke="{rgb(get("strokeColor"))}" '
+    return (f'<path d="{get("pathData")}" {paint(el, "fill")} {paint(el, "stroke")} '
             f'stroke-width="{get("strokeWidth", "0")}" stroke-linejoin="{get("strokeLineJoin", "miter")}" '
             f'stroke-linecap="{get("strokeLineCap", "butt")}"/>')
 
@@ -34,7 +58,7 @@ def layer(name):
 
 def render(body, size, out, opaque):
     page = (f'<body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="{size}" '
-            f'height="{size}" viewBox="18 18 72 72" style="display:block">{body}</svg></body>')
+            f'height="{size}" viewBox="18 18 72 72" style="display:block"><defs>{"".join(defs)}</defs>{body}</svg></body>')
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
         (tmp / "i.html").write_text(page)
@@ -46,8 +70,8 @@ def render(body, size, out, opaque):
         image.convert("RGB" if opaque else "RGBA").save(out)
 
 
-front = layer("ic_launcher_foreground.xml")
-render(layer("ic_launcher_background.xml") + front, 1024, ASSETS / "AppIcon.appiconset/AppIcon.png", True)
+back, front = layer("ic_launcher_background.xml"), layer("ic_launcher_foreground.xml")
+render(back + front, 1024, ASSETS / "AppIcon.appiconset/AppIcon.png", True)
 badge = ('<clipPath id="b"><circle cx="54" cy="54" r="36"/></clipPath><circle cx="54" cy="54" r="36" fill="#17405A"/>'
          f'<g clip-path="url(#b)">{front}</g>')
 for scale in (2, 3):
