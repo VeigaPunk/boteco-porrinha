@@ -257,7 +257,9 @@ button.stake.on { background: linear-gradient(#ecc576, #c6923e 55%, #b07f32); bo
   #mute::after { inset: -11px -9px -17px -11px; }
 
   button.stake { min-height: 44px; padding: 5px 14px; }
-  button.stake::after { inset: -6px -3px; }
+  /* 64 px hit areas from the ::after alone; the lobby row sits closer to the boxes below it. */
+  button.stake::after { inset: -11px -4px -15px; }
+  .lb-rules button.stake::after { inset: -24px -4px -2px; }
   #intro-go { min-height: 48px; }
   #intro-go::after { inset: -9px -10px; }
 
@@ -268,7 +270,7 @@ button.stake.on { background: linear-gradient(#ecc576, #c6923e 55%, #b07f32); bo
   #invite-copy, #invite-share { min-height: 44px; }
   #invite-copy::after, #invite-share::after { inset: -7px -8px; }
   .lb-bots .pk-step { height: 44px; }
-  .lb-bots .pk-step::after { inset: -7px -8px; }
+  .lb-bots .pk-step::after { inset: -19px -10px -7px; }
   .lb-check { position: relative; min-height: 40px; padding: 0 6px 0 2px; }
   .lb-check::after { content: ''; position: absolute; inset: -5px -10px; }
   .lb-check input { width: 22px; height: 22px; }
@@ -469,4 +471,14 @@ button.nb.no svg, button.pk.no svg, button.nb.no { animation: no .28s; } @keyfra
 .toggles { display: grid; grid-template-columns: repeat(2, 360px); gap: 10px; margin: 0 0 4px; } .toggle { width: auto; padding: 6px 10px; } .toggle span { font-size: 16px; } .toggle small { font-size: 13px; line-height: 1.2; }
 #howto { padding: 14px 60px; } #howto ol { font-size: 16px; line-height: 1.32; margin: 2px 0 8px; padding: 6px 18px 6px 44px; } #howto h2 { margin: 0; } #howto .sub { font-size: 14px; margin: 0; }
 .screen .sub { font-size: 16px; }
-@media (pointer: coarse) { #acts button::after { inset: -10px -7px; } .toggle small { font-size: 13px; } #btn-continue { min-height: 54px; } button.nb::after { inset: -4px; } button.pk::after { inset: -5px; } #support { min-height: 44px; } }
+/* Two number rows keep their drawn size and spread inside #pad so 64 px hit rows never meet. */
+@media (pointer: coarse) {
+  /* Call/advice grow into the clear space above and below without overlapping each other. */
+  #acts button::after { inset: -5px -7px -12px; }
+  #acts #btn-advice::after { inset: -17px -7px -5px; }
+  #btn-continue { min-height: 54px; }
+  #nums.many { row-gap: 14px; }
+  button.nb::after { inset: -9px -5px; }
+  button.pk::after { inset: -5px; }
+  #support { min-height: 44px; }
+}

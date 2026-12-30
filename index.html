@@ -94,8 +94,8 @@
       <div class="lb-bots"><button id="people-down" class="pk-step" data-a="aria.fewerPeople">&minus;</button><span id="people-val" aria-live="polite"></span><button id="people-up" class="pk-step" data-a="aria.morePeople">+</button></div>
       <div id="setup-names"></div>
     </div>
-    <p id="setup-cap" class="setup-cap"><b data-t="setup.bots"></b><span data-t="setup.botsHint"></span></p>
-    <div id="setup-bots" role="group" data-a="setup.bots"></div>
+    <p id="setup-cap" class="setup-cap"><b data-t="setup.bots"></b><span id="setup-bots-hint" data-t="setup.botsHint"></span></p>
+    <div id="setup-bots" role="group" data-a="setup.bots" aria-describedby="setup-bots-hint"></div>
     <p id="setup-full" class="sub" data-t="setup.full" hidden></p>
     <div class="stakes-row"><span class="intro-k" data-t="level"></span><div class="stakes" data-choice="level"></div><span class="intro-k" data-t="mode"></span><div class="stakes" data-choice="mode"></div></div>
     <p class="stakes-note" data-note="level"></p>

@@ -71,7 +71,8 @@ function wire(conn, onText, onClose) {
 
 // Opens the host side: registers the room code and hands each guest connection to `attach(channel)`, which returns
 // room.js's port. Returns { code, close }. Retries with a fresh code if one is taken.
-export async function hostRoom({ attach, onTrouble }) {
+// onSignal('down' | 'up') reports whether the signalling server can currently find this peer id.
+export async function hostRoom({ attach, onTrouble, onSignal }) {
   const Peer = await loadPeerJS();
   let peer = null, code = '';
   for (let tries = 0; tries < 4; tries++) {
@@ -91,8 +92,16 @@ export async function hostRoom({ attach, onTrouble }) {
     if (conn.open) start(); else conn.on('open', start);
   });
   // Losing the signalling server does not end open data channels; reconnect so new guests can still find the room.
-  peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch { /* retried on the next drop */ } }, 2000); });
-  peer.on('error', e => { if (onTrouble) onTrouble(e?.type || String(e)); });
+  peer.on('open', () => { if (onSignal) onSignal('up'); });
+  peer.on('disconnected', () => {
+    if (onSignal) onSignal('down');
+    if (!peer.destroyed) setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch { /* retried on the next drop */ } }, 2000);
+  });
+  peer.on('error', e => {
+    const type = e?.type || String(e);
+    if (onSignal && (type === 'network' || type === 'socket-error' || type === 'server-error' || type === 'socket-closed')) onSignal('down');
+    if (onTrouble) onTrouble(type);
+  });
   return { code, close: () => { try { peer.destroy(); } catch { /* ignore */ } } };
 }
 

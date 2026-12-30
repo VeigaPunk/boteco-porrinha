@@ -118,7 +118,7 @@ ost.setMuted(audio.isMuted());
 const app = globalThis.BotecoHost;
 
 // ---------- game state ----------
-let state = null, view = null, lastEventId = 0, screen = 'title', sawOver = false, lastClockSec = -1;
+let state = null, view = null, lastEventId = 0, screen = 'title', sawOver = false, recorded = false, lastClockSec = -1;
 // What you have picked but not yet confirmed: sticks to hide, a total to call.
 let pickN = null, pickG = null, adviceShown = null, refusal = '';
 // The count at the reveal: how many hands are open, the running sum, and whether the round's outcome is on the table.
@@ -251,7 +251,7 @@ function setOverlay(o) {
   const was = overlay;
   overlay = o; closeArmed = false;
   $('tablemenu').hidden = o !== 'menu'; $('howto').hidden = o !== 'help';
-  for (const id of ['pad', 'bar', 'hud', 'curtain']) $(id).inert = !!o;
+  for (const id of ['pad', 'bar', 'hud', 'curtain']) $(id).inert = !!o || introOpen;
   if (o === 'menu') {
     const k = session.kind;
     $('tm-title').textContent = t(k === 'solo' ? 'menu.solo' : 'menu.room'); $('tm-text').textContent = t(k === 'solo' ? 'menu.solo.d' : 'menu.room.d');
@@ -283,7 +283,7 @@ function goBack() {
 
 // Shared by every session: sit down at a fresh table, or back at a saved one.
 function enterTable(resumed = false) {
-  dropTimers(); sawOver = false; pending = 0; pickN = pickG = null; adviceShown = null; refusal = ''; anim = null; frozen = null; curtainOk = ''; peeking = false;
+  dropTimers(); sawOver = false; recorded = false; pending = 0; pickN = pickG = null; adviceShown = null; refusal = ''; anim = null; frozen = null; curtainOk = ''; peeking = false;
   tally = { moves: 0, same: 0 };
   pickActive();
   view = session.view();
@@ -329,12 +329,18 @@ function refresh() {
   view = next;
   const fresh = (view.events || []).filter(e => e.id > lastEventId);
   if (fresh.length) { lastEventId = fresh[fresh.length - 1].id; pending = 0; }
+  // The host refused our last move without changing the table: let go of the wait and say so.
+  if (session.kind === 'guest' && session.room.nack) {
+    session.room.nack = null;
+    if (!fresh.length) { pending = 0; refusal = t('no.refused'); }
+  }
   // After a long gap (an online table in the background) only the tail animates.
   const quiet = Math.max(0, fresh.length - 14);
   const after = [];
   fresh.forEach((e, i) => { if (i >= quiet) onEvent(e, after); else if (e.kind === 'round') newRound(); });
   paintTable();
   for (const fn of after) fn();
+  if (view.phase === 'over' && session === local && !shared()) recordMatch();
   if (view.phase === 'over' && !sawOver) { sawOver = true; later(anim && !anim.settled ? 2600 : 900, showResult); }
   if (fresh.length) saveTable();
 }
@@ -492,6 +498,7 @@ function hintText() {
     return me.closed && me.hold !== null && !secret() ? t('hint.hidden', { n: me.hold }) : t('hint.hiddenAll');
   }
   if (v.phase === 'guess') {
+    if (v.turn === v.you && pending) return t('hint.sending');
     if (myTurn()) return shared() ? t('hint.guessFor', who) : t('hint.guess');
     return t('hint.turn', { name: nameOf(v.turn) });
   }
@@ -535,7 +542,7 @@ function paintTable() {
   setText($('hint'), hintText());
   $('hint').classList.toggle('no', !!refusal && v.you >= 0);
   const cont = v.phase === 'reveal' && !!anim?.settled && v.you >= 0;
-  setHidden($('pad'), over || v.you < 0 || curtain || !(hide || turn || cont));
+  setHidden($('pad'), over || introOpen || v.you < 0 || curtain || !(hide || turn || cont));
   setHidden($('pick'), !hide); setHidden($('nums'), !turn); setHidden($('acts'), !(hide || turn)); setHidden($('btn-continue'), !cont);
   if (hide) paintPick(me);
   if (turn) paintNums();
@@ -604,10 +611,16 @@ function announceTurn() {
 
 // ---------- first table ----------
 // The first match starts under a short card with the rules that matter at once; the table waits until it is closed.
-function openIntro() { introOpen = true; $('intro').hidden = false; $('callout').hidden = true; paintChoices(); $('intro-go').focus({ preventScroll: true }); }
+function openIntro() {
+  introOpen = true; $('intro').hidden = false; $('callout').hidden = true;
+  for (const id of ['pad', 'bar', 'hud', 'curtain']) $(id).inert = true;
+  paintChoices(); paintTable(); $('intro-go').focus({ preventScroll: true });
+}
 function closeIntro() {
   if (!introOpen) return;
   introOpen = false; introDone = true; $('intro').hidden = true; store.set('intro', 1);
+  for (const id of ['pad', 'bar', 'hud', 'curtain']) $(id).inert = !!overlay;
+  paintTable();
 }
 
 // ---------- choices shared by the setup screen, the first-table card and the lobby ----------
@@ -700,16 +713,21 @@ function resultRow(i, k) {
   li.style.setProperty('--k', k);
   return li;
 }
+// The personal record counts matches against the house only. Counted as soon as the match ends, once, so leaving
+// before the result card appears does not lose it.
+function recordMatch() {
+  if (recorded || session !== local || shared() || view?.phase !== 'over') return;
+  const me = mySeat(), win = view.result === 'win';
+  if (!me) return;
+  recorded = true;
+  record.games++; record.hits += me.hits;
+  if (win) record.wins++;
+  if (me.place === 1) record.first++;
+  store.set('record', record);
+}
 function showResult() {
   if (screen !== 'table' || view?.phase !== 'over') return;
   const v = view, n = v.seats.length, me = shared() ? null : mySeat(), win = v.result === 'win', rapida = v.rules.mode === 'rapida';
-  // The personal record counts matches against the house only.
-  if (session === local && me) {
-    record.games++; record.hits += me.hits;
-    if (win) record.wins++;
-    if (me.place === 1) record.first++;
-    store.set('record', record);
-  }
   const top = nameOf(v.winner), bottom = v.loser >= 0 ? nameOf(v.loser) : '';
   const place = me ? v.ranking.indexOf(v.you) + 1 : 0;
   $('res-title').textContent = !me ? (rapida ? t('res.winsName', { name: top }) : t('res.pays', { name: bottom }))
@@ -739,7 +757,7 @@ function showRecord() {
 
 // ---------- online tables ----------
 const roomParam = new URLSearchParams(location.search).get('room');
-let roomCode = null, roomNet = null, seenDeal = 0, clock = null, joinAttempt = 0, noticeRetry = null;
+let roomCode = null, joining = false, roomNet = null, seenDeal = 0, clock = null, joinAttempt = 0, noticeRetry = null, signalDownAt = 0, signalTimer = 0;
 const savedName = () => cleanName(store.get('name', ''), '');
 
 // A worker timer keeps firing at 10 Hz in a background tab, where page timers are throttled; the host still derives
@@ -768,9 +786,10 @@ function leaveRoom() {
   if (roomNet) { roomNet.close(); roomNet = null; }
   stopClock(); dropTimers();
   session = local; state = null; view = null; roomCode = null; seenDeal = 0;
+  clearTimeout(signalTimer); signalTimer = 0; signalDownAt = 0;
 }
 function toTitle() {
-  leaveRoom(); joinAttempt++; dropTimers();
+  leaveRoom(); joinAttempt++; joining = false; dropTimers();
   // Back at the title the invitation is spent: a reload should not rejoin.
   if (location.search) history.replaceState(null, '', location.pathname);
   ost.setScene('intro');
@@ -792,7 +811,16 @@ async function createLobby() {
   startClock(() => room.pump());
   showLobby();
   try {
-    const net = await hostRoom({ attach: ch => room.attach(ch), onTrouble: x => console.debug('lobby: ' + x) });
+    const net = await hostRoom({
+      attach: ch => room.attach(ch),
+      onTrouble: x => console.debug('lobby: ' + x),
+      onSignal: s => {
+        if (session.room !== room) return;
+        signalDownAt = s === 'down' ? (signalDownAt || performance.now()) : 0;
+        paintSignal();
+        paintLobby();
+      },
+    });
     if (session.room !== room) { net.close(); return; }
     roomNet = net; roomCode = net.code;
     paintLobby();
@@ -822,6 +850,7 @@ async function joinLobby() {
   const resume = saved && saved.code === code && typeof saved.secret === 'string' ? saved.secret : undefined;
   const busy = b => { for (const id of ['join-go', 'join-name', 'join-input']) $(id).disabled = b; };
   busy(true); $('join-status').textContent = t('join.going');
+  joining = true;
   let room = null;
   try {
     const ch = await joinRoom({ code, onText: x => room?.receive(x), onClose: () => room?.dropped() });
@@ -833,7 +862,7 @@ async function joinLobby() {
     room.start();
   } catch (e) {
     if (attempt === joinAttempt) showNotice(t('notice.noJoin'), t(failureKey(e, 'guest')), () => { showJoin(code); joinLobby(); });
-  } finally { busy(false); }
+  } finally { if (attempt === joinAttempt) { joining = false; busy(false); } }
 }
 
 // Host and guest rooms call this whenever something changed.
@@ -844,6 +873,7 @@ function onRoom() {
     if (r.secret && r.secret !== store.get('room', null)?.secret) store.set('room', { code: roomCode, secret: r.secret });
     if (r.status === 'refused' || r.status === 'closed') { roomEnded(r); return; }
     if (r.status === 'joining') return;
+    if (screen !== 'table') r.nack = null; // about a move of a table that is gone
   }
   const table = session.kind === 'host' ? r.mode === 'table' : r.status === 'table';
   const deal = session.kind === 'host' ? r.deals : r.deal;
@@ -854,13 +884,23 @@ function onRoom() {
   else paintLobby();
 }
 function roomEnded(r) {
-  // A guest whose own network dropped sees the same close as a host leaving; its seat stays saved so the code rejoins.
-  const reason = r.reason, offline = navigator.onLine === false;
+  // Only the host closing the room ends the saved place; our own drop, or another room that is full, keeps it so the code rejoins.
+  const code = roomCode, reason = r.reason, offline = navigator.onLine === false;
   if ((reason === 'host-left' || reason === 'closed') && !offline) store.set('room', null);
   leaveRoom();
+  if (reason === 'disconnected') { showNotice(t('notice.offline'), t('notice.offline.d'), () => { showJoin(code); joinLobby(); }); return; }
   const known = { full: ['notice.full', 'notice.full.d'], replaced: ['notice.replaced', 'notice.replaced.d'], version: ['notice.version', 'notice.version.d'], lost: ['notice.noJoin', 'notice.lost.d'] };
   const [a, b] = known[reason] || (offline ? ['notice.offline', 'notice.offline.d'] : ['notice.left', 'notice.left.d']);
   showNotice(t(a), t(b));
+}
+
+// Repaints the lobby once a signalling drop has lasted ten seconds (or cancels that when it comes back).
+function paintSignal() {
+  clearTimeout(signalTimer); signalTimer = 0;
+  if (!signalDownAt) return;
+  const left = 10000 - (performance.now() - signalDownAt);
+  if (left > 0) { signalTimer = setTimeout(paintSignal, left); return; }
+  paintLobby();
 }
 
 function showLobby() {
@@ -882,7 +922,8 @@ function paintLobby() {
   $('invite-share').hidden = !canShare();
   $('lobby-start').hidden = !host; $('lobby-start').disabled = !roomCode;
   $('lobby-leave').textContent = t(host ? 'lobby.close' : 'lobby.leave');
-  $('lobby-status').textContent = t(!host ? 'lobby.guest.s' : roomCode ? 'lobby.host.s' : 'lobby.opening');
+  const signalOut = host && signalDownAt && performance.now() - signalDownAt >= 10000;
+  $('lobby-status').textContent = t(!host ? 'lobby.guest.s' : signalOut ? 'lobby.reconnecting' : roomCode ? 'lobby.host.s' : 'lobby.opening');
   if (!l) return;
   $('lobby-players').replaceChildren(...l.players.map(p => {
     const li = make('li', p.connected ? '' : 'away'); li.append(make('span', 'pl-name', p.name));
@@ -942,10 +983,15 @@ async function shareInvite() {
   try { await navigator.share({ title: 'Boteco Porrinha', text: invitation() }); } catch { /* dismissed: Copy still works */ }
 }
 function showJoin(code = '') {
+  // Offer the last room this phone sat at: after a process death or crash the code is still in here.
+  const s = store.get('room', null), saved = s && typeof s.secret === 'string' ? parseRoomCode(s.code).code || '' : '';
+  code = code || saved;
   $('join-input').value = code; $('join-name').value = savedName(); $('join-status').textContent = '';
   $('join-input').removeAttribute('aria-invalid');
+  for (const id of ['join-go', 'join-name', 'join-input']) $(id).disabled = false;
   setScreen('join');
   (code && !savedName() ? $('join-name') : $('join-input')).focus();
+  if (code) $('join-input').select();
 }
 
 // ---------- buttons ----------
@@ -1024,7 +1070,7 @@ const tableHeld = () => session === local && (!!overlay || introOpen || view?.ph
 let acc = 0, last = performance.now(), steps = 0, paused = false, lastDraw = -Infinity;
 document.addEventListener('visibilitychange', () => {
   paused = document.hidden;
-  if (paused) { if (!inRoom()) audio.sleep(); peek(false); } else { audio.wake(); last = performance.now(); acc = 0; }
+  if (paused) { if (!inRoom()) audio.sleep(); peek(false); } else { audio.wake(); last = performance.now(); acc = 0; redraw = true; }
 });
 function frame(now) {
   const dt = Math.min(250, now - last); last = now;
@@ -1032,12 +1078,13 @@ function frame(now) {
     acc += dt;
     while (acc >= STEP) { acc -= STEP; steps++; if (screen === 'table' && session === local && state && steps % LOGIC_EVERY === 0 && !tableHeld()) logicTick(); }
   }
-  if (redraw || now - lastDraw >= DRAW_MS) {
+  // Under reduced motion the backdrop never moves, so only redraw when the canvas was cleared or resized.
+  if (redraw || (!calm() && now - lastDraw >= DRAW_MS)) {
     redraw = false; lastDraw = now;
     g.setTransform(pxScale, 0, 0, pxScale, 0, 0);
     renderer.draw(screen === 'table' ? view : null, now, pxScale);
-    if (view && screen === 'table') updateClock(tableHeld() ? 0 : (steps % LOGIC_EVERY) / LOGIC_EVERY);
   }
+  if (view && screen === 'table') updateClock(tableHeld() ? 0 : (steps % LOGIC_EVERY) / LOGIC_EVERY);
   requestAnimationFrame(frame);
 }
 
@@ -1045,7 +1092,7 @@ function frame(now) {
 window.__omGame = {
   getState: () => ({ screen, overlay, phase: view?.phase ?? null, result: view?.result ?? null, curtain: !!view && screen === 'table' && curtainUp(), settled: !!anim?.settled, view: view ? JSON.parse(JSON.stringify(view)) : null }),
   // Room status: no hands, no secrets.
-  getRoom: () => (inRoom() ? { kind: session.kind, code: roomCode, deal: seenDeal, status: session.kind === 'guest' ? session.room.status : session.room.mode, lobby: session.kind === 'host' ? session.room.lobby() : session.room.lobby } : { kind: 'solo' }),
+  getRoom: () => (inRoom() ? { kind: session.kind, code: roomCode, deal: seenDeal, status: session.kind === 'guest' ? session.room.status : session.room.mode, lobby: session.kind === 'host' ? session.room.lobby() : session.room.lobby } : { kind: 'solo', joining }),
   // The Android app's Back button: true when the page took the step itself.
   back: goBack,
   sendAction: send,
