@@ -1,0 +1,21 @@
+{
+  "tag": "v1.0.2",
+  "title": "Boteco Porrinha 1.0.2",
+  "notes": "Instala por cima da versão anterior e mantém seus dados. Quem ficou na versão anterior continua jogando na mesma mesa.\n\n*It installs over the version before and keeps your data. Friends still on the version before can play at the same table.*\n\n## Novidades / What is new\n\n- Se a sua internet cair, seu lugar fica guardado e **Tentar de novo** leva você de volta. *If your internet drops, your seat is kept and Try again takes you back.*\n- **Entrar numa mesa** já traz o código da última mesa. *Join a table fills in the code of your last table.*\n- As partidas contra a casa entram no seu histórico assim que acabam. *Games against the house count in your record as soon as they end.*\n- Um palpite recusado devolve os botões na hora e diz por quê. *A refused call gives the buttons back at once and says why.*\n- Quem abre a mesa vê quando o código está sem conexão e volta sozinho. *The host sees when the code is offline and when it is reconnecting.*\n- Tocar num freguês escolhe quantos sentam, e a lista de músicas não cobre mais os botões. *Tapping a regular chooses how many sit down, and the music list no longer covers the buttons.*\n- Com movimento reduzido, o fundo parado gasta menos bateria. *With reduced motion, a still background uses less battery.*\n\n## iPhone\n\n- Trocar de app logo depois de entrar não corta mais a entrada na mesa. *Switching apps right after joining no longer cuts the join off.*\n\n`boteco-porrinha-1.0.2.ipa` é a versão para iPhone e iPad, a partir do iOS 16.0. Instale com SideStore, AltStore ou Sideloadly, que assinam o app com o seu próprio Apple ID; com um Apple ID gratuito, é preciso renovar a cada 7 dias. Foi testada no simulador de iPhone, ainda não em um iPhone de verdade.\n\n*`boteco-porrinha-1.0.2.ipa` is the iPhone and iPad version, for iOS 16.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.*\n\nSHA-256:\n- `boteco-porrinha.apk`: `762182449e14480067e8d3214fb9c389cd52c995ef776d04720fdb518f22531e`\n- `boteco-porrinha-1.0.2.ipa`: `0ec7b31c7b622d12e51c9d4441eb32a7d6712ee4267a354acc23fab9478d53b2`\n",
+  "files": [
+    {
+      "name": "boteco-porrinha.apk",
+      "branch": "downloads",
+      "path": "boteco-porrinha.apk",
+      "sha256": "762182449e14480067e8d3214fb9c389cd52c995ef776d04720fdb518f22531e"
+    }
+  ],
+  "ipas": [
+    {
+      "run": 52823804749,
+      "artifact": "boteco-porrinha-ipa",
+      "name": "boteco-porrinha-1.0.2.ipa",
+      "sha256": "0ec7b31c7b622d12e51c9d4441eb32a7d6712ee4267a354acc23fab9478d53b2"
+    }
+  ]
+}
