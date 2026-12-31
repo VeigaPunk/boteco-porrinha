@@ -43,7 +43,42 @@ enum HostBridge {
           try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
         })();
         """
-        return [bridge, glue].map {
+        // WebKit sometimes takes a first tap for hovering and sends no click for it. When a short tap on a control has
+        // brought none after half a second, this sends it; a real one that comes later still is dropped.
+        let taps = """
+        (() => {
+          let began = null, waiting = null, made = null, scrolled = 0;
+          const on = (name, act) => document.addEventListener(name, act, { capture: true, passive: name !== 'click' });
+          on('scroll', () => { scrolled = Date.now(); });
+          on('touchstart', (e) => {
+            const touch = e.touches[0];
+            began = e.touches.length === 1 && Date.now() - scrolled > 200 ? { x: touch.clientX, y: touch.clientY, at: Date.now() } : null;
+          });
+          on('touchmove', (e) => {
+            const touch = e.touches[0];
+            if (began && Math.hypot(touch.clientX - began.x, touch.clientY - began.y) > 10) began = null;
+          });
+          on('touchcancel', () => { began = null; });
+          on('touchend', (e) => {
+            const target = began && Date.now() - began.at < 500 && e.target.closest?.('a, button, [role=button], [tabindex]');
+            began = null;
+            clearTimeout(waiting);
+            if (!target || target.matches('input, textarea, select')) return;
+            waiting = setTimeout(() => {
+              if (e.defaultPrevented || !target.isConnected || Date.now() - scrolled < 600) return;
+              target.click();
+              made = { target, at: Date.now() };
+            }, 500);
+          });
+          on('click', (e) => {
+            clearTimeout(waiting);
+            // The real one, late.
+            if (e.isTrusted && made && made.target.contains(e.target) && Date.now() - made.at < 1000) { e.preventDefault(); e.stopImmediatePropagation(); }
+            if (e.isTrusted) made = null;
+          });
+        })();
+        """
+        return [bridge, glue, taps].map {
             WKUserScript(source: $0, injectionTime: .atDocumentStart, forMainFrameOnly: true)
         }
     }
